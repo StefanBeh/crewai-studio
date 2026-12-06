@@ -35,6 +35,7 @@ from tools.CustomApiTool import CustomApiTool
 from tools.CustomFileWriteTool import CustomFileWriteTool
 from tools.ScrapeWebsiteToolEnhanced import ScrapeWebsiteToolEnhanced
 from tools.ScrapflyScrapeWebsiteTool import ScrapflyScrapeWebsiteTool
+from tools.SerpApiTool import SerpApiTool
 
 from tools.DuckDuckGoSearchTool import DuckDuckGoSearchTool
 
@@ -161,7 +162,53 @@ class MySerperDevTool(MyTool):
     def create_tool(self) -> SerperDevTool:
         os.environ['SERPER_API_KEY'] = self.parameters.get('SERPER_API_KEY')
         return SerperDevTool()
-    
+
+class MySerpApiTool(MyTool):
+    def __init__(
+        self,
+        tool_id=None,
+        SERPAPI_API_KEY=None,
+        default_engine="google",
+        default_location=None,
+        default_hl=None,
+        default_gl=None,
+        default_extra_params=None,
+    ):
+        parameters = {
+            'SERPAPI_API_KEY': {'mandatory': False},
+            'default_engine': {'mandatory': False},
+            'default_location': {'mandatory': False},
+            'default_hl': {'mandatory': False},
+            'default_gl': {'mandatory': False},
+            'default_extra_params': {'mandatory': False},
+        }
+        desc = t('tool.serpapi_desc')
+        if desc == 'tool.serpapi_desc':
+            desc = 'Universal search via SerpApi'
+        super().__init__(
+            tool_id,
+            'SerpApiTool',
+            desc,
+            parameters,
+            SERPAPI_API_KEY=SERPAPI_API_KEY,
+            default_engine=default_engine,
+            default_location=default_location,
+            default_hl=default_hl,
+            default_gl=default_gl,
+            default_extra_params=default_extra_params,
+        )
+
+    def create_tool(self) -> SerpApiTool:
+        api_key = self.parameters.get('SERPAPI_API_KEY') or os.getenv('SERPAPI_API_KEY')
+        return SerpApiTool(
+            api_key=api_key,
+            default_engine=self.parameters.get('default_engine') or 'google',
+            default_location=self.parameters.get('default_location') or None,
+            default_hl=self.parameters.get('default_hl') or None,
+            default_gl=self.parameters.get('default_gl') or None,
+            default_extra_params=self.parameters.get('default_extra_params') or None,
+        )
+
 class MyYoutubeChannelSearchTool(MyTool):
     def __init__(self, tool_id=None, youtube_channel_handle=None):
         parameters = {
@@ -181,7 +228,7 @@ class MyWebsiteSearchTool(MyTool):
 
     def create_tool(self) -> WebsiteSearchTool:
         return WebsiteSearchTool(self.parameters.get('website') if self.parameters.get('website') else None)
-   
+
 class MyCSVSearchTool(MyTool):
     def __init__(self, tool_id=None, csv=None):
         parameters = {
@@ -248,7 +295,7 @@ class MyMDXSearchTool(MyTool):
 
     def create_tool(self) -> MDXSearchTool:
         return MDXSearchTool(mdx=self.parameters.get('mdx') if self.parameters.get('mdx') else None)
-    
+
 class MyPDFSearchTool(MyTool):
     def __init__(self, tool_id=None, pdf=None):
         parameters = {
@@ -276,7 +323,8 @@ class MySeleniumScrapingTool(MyTool):
             css_element=css_element,
             cookie=cookie,
             wait_time=wait_time
-)
+        )
+
     def create_tool(self) -> SeleniumScrapingTool:
         cookie_arrayofdicts = [{k: v} for k, v in (item.strip('{}').split(':') for item in self.parameters.get('cookie', '').split(','))] if self.parameters.get('cookie') else None
 
@@ -321,7 +369,7 @@ class MyScrapeElementFromWebsiteTool(MyTool):
             css_element=self.parameters.get('css_element').split(",") if self.parameters.get('css_element') else None,
             cookie=cookie_arrayofdicts
         )
-    
+
 class MyYahooFinanceNewsTool(MyTool):
     def __init__(self, tool_id=None):
         parameters = {}
@@ -329,7 +377,7 @@ class MyYahooFinanceNewsTool(MyTool):
 
     def create_tool(self) -> YahooFinanceNewsTool:
         return YahooFinanceNewsTool()
-    
+
 class MyCustomApiTool(MyTool):
     def __init__(self, tool_id=None, base_url=None, headers=None, query_params=None):
         parameters = {
@@ -400,7 +448,7 @@ class MyCodeInterpreterTool(MyTool):
                 workspace_dir=self.parameters.get('workspace_dir') if self.parameters.get('workspace_dir') else "workspace"
             )
         return CodeInterpreterTool()
-    
+
 
 class MyCustomCodeInterpreterTool(MyTool):
     def __init__(self, tool_id=None,workspace_dir=None):
@@ -421,7 +469,7 @@ class MyCSVSearchToolEnhanced(MyTool):
 
     def create_tool(self) -> CSVSearchToolEnhanced:
         return CSVSearchToolEnhanced(csv=self.parameters.get('csv') if self.parameters.get('csv') else None)
-    
+
 class MyScrapeWebsiteToolEnhanced(MyTool):
     def __init__(self, tool_id=None, website_url=None, cookies=None, show_urls=None, css_selector=None):
         parameters = {
@@ -463,11 +511,12 @@ class MyScrapflyScrapeWebsiteTool(MyTool):
 TOOL_CLASSES = {
     'DuckDuckGoSearchTool': MyDuckDuckGoSearchTool,
     'SerperDevTool': MySerperDevTool,
+    'SerpApiTool': MySerpApiTool,
     'WebsiteSearchTool': MyWebsiteSearchTool,
     'ScrapeWebsiteTool': MyScrapeWebsiteTool,
     'ScrapeWebsiteToolEnhanced': MyScrapeWebsiteToolEnhanced,
     'ScrapflyScrapeWebsiteTool': MyScrapflyScrapeWebsiteTool,
-    
+
     'SeleniumScrapingTool': MySeleniumScrapingTool,
     'ScrapeElementFromWebsiteTool': MyScrapeElementFromWebsiteTool,
     'CustomApiTool': MyCustomApiTool,
@@ -487,7 +536,7 @@ TOOL_CLASSES = {
     'TXTSearchTool': MyTXTSearchTool,
     'CSVSearchTool': MyCSVSearchTool,
     'CSVSearchToolEnhanced': MyCSVSearchToolEnhanced,
-    'DOCXSearchTool': MyDocxSearchTool, 
+    'DOCXSearchTool': MyDocxSearchTool,
     'EXASearchTool': MyEXASearchTool,
     'JSONSearchTool': MyJSONSearchTool,
     'MDXSearchTool': MyMDXSearchTool,
@@ -499,6 +548,7 @@ TOOL_CLASSES = {
 TOOL_I18N_KEYS = {
     'DuckDuckGoSearchTool': 'duckduckgo_search',
     'SerperDevTool': 'serper_dev',
+    'SerpApiTool': 'serpapi',
     'WebsiteSearchTool': 'website_search',
     'ScrapeWebsiteTool': 'scrape_website',
     'ScrapeWebsiteToolEnhanced': 'scrape_website_enhanced',
