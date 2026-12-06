@@ -2,10 +2,36 @@ import streamlit as st
 import os
 import ast
 from utils import rnd_id
-from crewai_tools import CodeInterpreterTool,ScrapeElementFromWebsiteTool,TXTSearchTool,SeleniumScrapingTool,PDFSearchTool,MDXSearchTool,JSONSearchTool,GithubSearchTool,EXASearchTool,DOCXSearchTool,CSVSearchTool,ScrapeWebsiteTool, FileReadTool, DirectorySearchTool, DirectoryReadTool, CodeDocsSearchTool, YoutubeVideoSearchTool,SerperDevTool,YoutubeChannelSearchTool,WebsiteSearchTool
+from tools.CustomCodeInterpreterTool import CustomCodeInterpreterTool
+
+try:
+    from crewai_tools import CodeInterpreterTool
+except ImportError:
+    CodeInterpreterTool = CustomCodeInterpreterTool
+
+from crewai_tools import (
+    ScrapeElementFromWebsiteTool,
+    TXTSearchTool,
+    SeleniumScrapingTool,
+    PDFSearchTool,
+    MDXSearchTool,
+    JSONSearchTool,
+    GithubSearchTool,
+    EXASearchTool,
+    DOCXSearchTool,
+    CSVSearchTool,
+    ScrapeWebsiteTool,
+    FileReadTool,
+    DirectorySearchTool,
+    DirectoryReadTool,
+    CodeDocsSearchTool,
+    YoutubeVideoSearchTool,
+    SerperDevTool,
+    YoutubeChannelSearchTool,
+    WebsiteSearchTool,
+)
 from tools.CSVSearchToolEnhanced import CSVSearchToolEnhanced
 from tools.CustomApiTool import CustomApiTool
-from tools.CustomCodeInterpreterTool import CustomCodeInterpreterTool
 from tools.CustomFileWriteTool import CustomFileWriteTool
 from tools.ScrapeWebsiteToolEnhanced import ScrapeWebsiteToolEnhanced
 from tools.ScrapflyScrapeWebsiteTool import ScrapflyScrapeWebsiteTool
@@ -31,7 +57,7 @@ class MyTool:
     def display_name(self):
         """Translated, human-readable label for the UI.
 
-        Never use this value as a lookup key — use `name` for that.
+        Never use this value as a lookup key -- use `name` for that.
         Falls back to the stable internal name when no translation exists.
         """
         i18n_key = TOOL_I18N_KEYS.get(self.name)
@@ -362,11 +388,17 @@ class MyDuckDuckGoSearchTool(MyTool):
 
 
 class MyCodeInterpreterTool(MyTool):
-    def __init__(self, tool_id=None):
-        parameters = {}
-        super().__init__(tool_id, 'CodeInterpreterTool', t('tool.code_interpreter_desc'), parameters)
+    def __init__(self, tool_id=None, workspace_dir=None):
+        parameters = {
+            'workspace_dir': {'mandatory': False}
+        }
+        super().__init__(tool_id, 'CodeInterpreterTool', t('tool.code_interpreter_desc'), parameters, workspace_dir=workspace_dir)
 
-    def create_tool(self) -> CodeInterpreterTool:
+    def create_tool(self):
+        if CodeInterpreterTool is CustomCodeInterpreterTool:
+            return CustomCodeInterpreterTool(
+                workspace_dir=self.parameters.get('workspace_dir') if self.parameters.get('workspace_dir') else "workspace"
+            )
         return CodeInterpreterTool()
     
 
